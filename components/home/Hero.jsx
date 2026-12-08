@@ -104,7 +104,7 @@ export default function Hero({ flagshipProduct, databaseUnavailable = false }) {
             <div className="mx-auto flex w-full max-w-md flex-col gap-3 sm:flex-row lg:mx-0">
               <Link
                 href={`/shop/${product.slug}`}
-                className="inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-xl bg-[#F4F2ED] px-6 py-4 text-sm font-extrabold text-[#111318] shadow-[0_10px_35px_rgba(244,242,237,0.12)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B9A47C]"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#F4F2ED] px-6 py-4 text-sm font-extrabold text-[#111318] shadow-[0_10px_35px_rgba(244,242,237,0.12)] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B9A47C]"
               >
                 Explore {product.name} <ArrowRight className="h-4 w-4" />
               </Link>
@@ -112,7 +112,7 @@ export default function Hero({ flagshipProduct, databaseUnavailable = false }) {
                 type="button"
                 onClick={handleInstantBuy}
                 disabled={isOutOfStock}
-                className="inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-6 py-4 text-sm font-bold text-white transition hover:border-[#B9A47C]/50 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-6 py-4 text-sm font-bold text-white transition hover:border-[#B9A47C]/50 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ShoppingBag className="h-4 w-4 text-[#B9A47C]" />
                 {isOutOfStock ? 'Currently unavailable' : 'Buy now · COD'}
