@@ -184,10 +184,15 @@ Do not hire solely because a system is being designed. Consider a part-time oper
 
 Every automation must have: owner visibility, error alert, manual override, audit trail, privacy minimisation and no autonomous money movement.
 
+## Existing website capabilities observed in the repository
+- Admin pages exist for employee management, owner approvals, security/audit trail and site settings.
+- These are code-level features in the repository; their live production availability, database configuration and end-to-end behaviour have not been independently verified in this setup.
+- Do not create staff accounts until hiring; keep the owner account private. Use employee-specific accounts and approval governance when staffing begins.
+
 ## Current implementation status
 - [x] Repository reviewed; existing storefront/admin code left untouched.
 - [x] Dedicated branch created for BOS foundation.
-- [ ] Operating guide and templates committed.
+- [x] Operating guide and three CSV templates committed.
 - [ ] Owner copies templates into private workspace and enters verified opening balances.
 - [ ] Daily routines tested against live orders.
 - [ ] Any code-level integration separately audited and tested before production deployment.
