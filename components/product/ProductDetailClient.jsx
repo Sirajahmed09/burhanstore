@@ -5,6 +5,7 @@ import { publicProduct } from '@/lib/commerce/publicProduct';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import AutoProductGallery from '@/components/product/AutoProductGallery';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -66,7 +67,6 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
   const product = useMemo(() => publicProduct(rawProduct), [rawProduct]);
   const router = useRouter();
   const [relatedProducts, setRelatedProducts] = useState(initialRelated);
-  const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const colourOptions = useMemo(() => getColourVariants(product), [product]);
@@ -185,10 +185,11 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
   }
 
   // Dynamic Product Images
-  const productImages = (Array.isArray(product.images) && product.images.length > 0)
-    ? product.images
-    : (product.thumbnail ? [product.thumbnail] : (product.image ? [product.image] : ['https://images.unsplash.com/photo-1606220838315-056192d5e927?w=800']));
-  const activeImage = productImages[selectedImage] || productImages[0];
+  const productImages = [
+    ...(Array.isArray(product.images) ? product.images : []),
+    product.thumbnail,
+    product.image,
+  ].filter((src, index, all) => typeof src === 'string' && (src.startsWith('/') || /^https:\/\//i.test(src)) && !src.startsWith('//') && all.indexOf(src) === index);
 
   // Dynamic Pricing & Discount Calculation
   const price = Number(selectedProduct?.price ?? product.price) || 0;
@@ -277,71 +278,7 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
           <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Left: Product Images Gallery */}
             <div className="md:col-span-6 lg:col-span-6">
-              {/* Main Image Frame */}
-              <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 mb-3 shadow-inner">
-                <Image
-                  src={activeImage}
-                  alt={`${product.name} - BURHAN STORE`}
-                  fill
-                  priority
-                  referrerPolicy="no-referrer"
-                  className="object-cover transition-all duration-300"
-                />
-
-                {/* Badges */}
-                <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                  {discountPercent > 0 && (
-                    <span className="bg-red-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md uppercase tracking-wider shadow-xs">
-                      {discountPercent}% OFF
-                    </span>
-                  )}
-                  {badgeText && (
-                    <span className="bg-slate-900 text-cyan-300 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wider shadow-xs border border-slate-700">
-                      {badgeText}
-                    </span>
-                  )}
-                </div>
-
-                {/* Wishlist Button */}
-                <button
-                  onClick={() => toggleWishlist(product)}
-                  aria-label="Save to Wishlist"
-                  className="absolute top-3 right-3 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-slate-700 hover:text-red-500 hover:bg-white shadow-sm border border-slate-200/60 transition-transform active:scale-95"
-                >
-                  <Heart
-                    className={`w-5 h-5 ${
-                      isInWishlist(product._id)
-                        ? 'fill-red-500 text-red-500'
-                        : 'text-slate-600'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Thumbnails Row */}
-              {productImages.length > 1 && (
-                <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
-                  {productImages.map((image, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedImage(index)}
-                      className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
-                        selectedImage === index
-                          ? 'border-cyan-500 shadow-sm ring-2 ring-cyan-500/20'
-                          : 'border-slate-200 hover:border-slate-400 bg-white'
-                      }`}
-                    >
-                      <Image
-                        src={image}
-                        alt={`${product.name} view ${index + 1}`}
-                        fill
-                        referrerPolicy="no-referrer"
-                        className="object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
+              <AutoProductGallery images={productImages} alt={`${product.name} — BURHAN STORE`} className="!border-slate-200/80 !bg-white/90" />
             </div>
 
             {/* Right: Product Purchasing & Specs */}
