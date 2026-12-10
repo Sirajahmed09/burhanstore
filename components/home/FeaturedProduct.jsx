@@ -4,7 +4,7 @@ import { getColourVariants, colourPriceRange } from '@/lib/commerce/colourVarian
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import AutoProductGallery from '@/components/product/AutoProductGallery';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, ShoppingBag, ShieldCheck } from 'lucide-react';
 import { useCart } from '@/lib/contexts/CartContext';
@@ -39,7 +39,7 @@ export default function FeaturedProduct({ initialProduct = null }) {
 
   if (loading) {
     return (
-      <section className="py-16 md:py-24 bg-[#F4F2ED] border-b border-[#E2DDD5]">
+      <section className="relative overflow-hidden py-16 md:py-24 bg-[radial-gradient(ellipse_at_80%_20%,rgba(214,194,154,.16),transparent_38%),linear-gradient(180deg,#f7f5f0,#ece9e2)] border-b border-[#E2DDD5]">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid md:grid-cols-2 gap-8 items-center animate-pulse">
             <div className="aspect-square bg-[#EAE6DF] rounded-3xl" />
@@ -58,7 +58,7 @@ export default function FeaturedProduct({ initialProduct = null }) {
 
   if (!product) return null;
   const displayProduct = product;
-  const imageSrc = displayProduct.thumbnail || displayProduct.images?.[0] || '/images/burhan_pro2_earbuds.jpg';
+  const imageSrc = displayProduct.thumbnail || displayProduct.images?.[0] || displayProduct.image;
   const hasColours = getColourVariants(displayProduct).length > 0;
   const priceRange = colourPriceRange(displayProduct);
   const discountPercent = hasColours ? 0 : calculateValidDiscount(displayProduct.price, displayProduct.oldPrice);
@@ -102,26 +102,18 @@ export default function FeaturedProduct({ initialProduct = null }) {
         </div>
 
         {/* Featured Card */}
-        <div className="bg-white border border-[#E2DDD5] rounded-3xl p-6 sm:p-8 md:p-12 shadow-sm">
+        <div className="burhan-glass-panel rounded-[30px] p-5 sm:p-8 md:p-12">
           <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Product Image Column */}
             <div className="md:col-span-6 lg:col-span-5">
-              <Link href={`/shop/${displayProduct.slug}`} className="block group">
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#F4F2ED] shadow-sm border border-[#E2DDD5] p-3 sm:p-4">
-                  <Image
-                    src={imageSrc}
-                    alt={`${displayProduct.name} - BURHAN STORE`}
-                    fill
-                    referrerPolicy="no-referrer"
-                    className="object-cover rounded-xl group-hover:scale-105 transition-transform duration-500"
-                  />
-                  {discountPercent > 0 && (
-                    <div className="absolute top-4 left-4 bg-[#B9A47C] text-[#0B0D10] text-xs font-extrabold px-3 py-1 rounded-md uppercase tracking-wider shadow-sm">
-                      {discountPercent}% OFF
-                    </div>
-                  )}
-                </div>
-              </Link>
+              <div className="relative">
+                <AutoProductGallery images={displayProduct.images} thumbnail={displayProduct.thumbnail || imageSrc} image={displayProduct.image} alt={`${displayProduct.name} — BURHAN STORE`} className="!border-[#E2DDD5] !bg-white/75" />
+                {discountPercent > 0 && (
+                  <div className="pointer-events-none absolute left-5 top-5 z-30 rounded-md bg-[#D6C29A] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#111318] shadow-lg">
+                    {discountPercent}% OFF
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Product Details Column */}

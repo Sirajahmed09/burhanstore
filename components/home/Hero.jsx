@@ -3,7 +3,7 @@
 import { getColourVariants, colourPriceRange } from '@/lib/commerce/colourVariants';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import Image from 'next/image';
+import AutoProductGallery from '@/components/product/AutoProductGallery';
 import { ArrowRight, ShieldCheck, Truck, CheckCircle2, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/lib/contexts/CartContext';
 import { useRouter } from 'next/navigation';
@@ -28,7 +28,7 @@ export default function Hero({ flagshipProduct, databaseUnavailable = false }) {
   }
 
   const product = flagshipProduct;
-  const imageSrc = product.thumbnail || product.images?.[0] || '/images/burhan_pro2_earbuds.jpg';
+  const imageSrc = product.thumbnail || product.images?.[0] || product.image;
   const hasColours = getColourVariants(product).length > 0;
   const priceRange = colourPriceRange(product);
   const hasDiscount = !hasColours && product.oldPrice && product.oldPrice > product.price;
@@ -45,7 +45,7 @@ export default function Hero({ flagshipProduct, databaseUnavailable = false }) {
   };
 
   return (
-    <section className="relative isolate overflow-hidden border-b border-white/10 bg-[#0B0D10] text-white">
+    <section className="relative isolate overflow-hidden border-b border-white/10 bg-[radial-gradient(ellipse_at_78%_28%,rgba(214,194,154,.12),transparent_34%),linear-gradient(135deg,#0a1017,#111923_55%,#0a1017)] text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[#B9A47C]/10 blur-[120px]" />
       <div className="container relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-7 sm:pb-16 sm:pt-12 lg:py-20">
         <div className="grid items-center gap-7 lg:grid-cols-2 lg:gap-16">
@@ -55,18 +55,8 @@ export default function Hero({ flagshipProduct, databaseUnavailable = false }) {
             transition={{ duration: 0.55, ease: 'easeOut' }}
             className="order-1 mx-auto w-full max-w-[390px] lg:order-2 lg:max-w-none"
           >
-            <div className="group relative aspect-square overflow-hidden rounded-[28px] border border-white/10 bg-[#15181D] p-2.5 shadow-[0_28px_90px_rgba(0,0,0,0.42)] sm:rounded-[34px] sm:p-3">
-              <Link href={`/shop/${product.slug}`} aria-label={`View ${product.name}`} className="relative block h-full w-full overflow-hidden rounded-[22px] bg-[#101317] sm:rounded-[27px]">
-                <Image
-                  src={imageSrc}
-                  alt={`${product.name} by BURHAN STORE`}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 92vw, 48vw"
-                  referrerPolicy="no-referrer"
-                  className="object-cover transition-transform duration-700 group-hover:scale-[1.035]"
-                />
-              </Link>
+            <div className="group relative">
+              <AutoProductGallery images={product.images} thumbnail={product.thumbnail || imageSrc} image={product.image} alt={`${product.name} by BURHAN STORE`} showThumbnails={false} className="relative z-0" />
               {discountPercent > 0 && (
                 <span className="absolute left-5 top-5 rounded-full bg-[#B9A47C] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#111318] shadow-lg">
                   {discountPercent}% off

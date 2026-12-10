@@ -29,7 +29,13 @@ export async function POST(request) {
     if (!permission.authorized) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     const origin = request.headers.get('origin');
     if (origin && origin !== new URL(request.url).origin && origin !== (process.env.NEXT_PUBLIC_BASE_URL || 'https://burhanstore.com')) return NextResponse.json({ error: 'Request origin not allowed' }, { status: 403 });
-    if (Number(request.headers.get('content-length')) > 9 * 1024 * 1024) return NextResponse.json({ error: 'Upload too large' }, { status: 413 });
+    const contentLengthHeader = request.headers.get('content-length');
+    const contentLength = contentLengthHeader ? Number(contentLengthHeader) : NaN;
+    // Enforce a total request cap before multipart parsing to avoid buffering unbounded bodies.
+    if (!Number.isSafeInteger(contentLength) || contentLength <= 0) return NextResponse.json({ error: 'Content-Length is required for image uploads' }, { status: 411 });
+    if (contentLength > 9 * 1024 * 1024) return NextResponse.json({ error: 'Upload too large' }, { status: 413 });
+    const contentType = request.headers.get('content-type') || '';
+    if (!/^multipart\/form-data\s*;\s*boundary=/i.test(contentType)) return NextResponse.json({ error: 'Multipart form upload required' }, { status: 415 });
     await consumeRateLimit('image-upload', String(auth.user.id) + ':' + clientAddress(request), 60, 60 * 60 * 1000);
     const formData = await request.formData();
     const files = formData.getAll('files');

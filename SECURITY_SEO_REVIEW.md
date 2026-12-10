@@ -40,3 +40,27 @@ The production dependency audit initially reported 1 critical and 5 high finding
 Real lint, production build, isolated security/order-handler tests, existing checkout/settings/email tests and API contracts are run. Security tests cover forged/expired cookies, staff-gate versus admin-session separation, disabled-account/session-version revocation, concurrent rate limits, fail-closed database errors, payload/origin/operator rejection, receipt privacy, bulk limits, CAPTCHA rejection and response allowlists.
 
 No real order, real card transaction, credential reset or deletion of production staff accounts was performed. Existing default accounts, actual employee identities, Vercel environment secrets, real payment verification, Search Console ownership/submission and production WAF/CAPTCHA activation still require account-specific verification. Rate limits reduce abuse; attackers can rotate devices/IPs/phones. Stronger verification requires an activated challenge and, if needed, phone OTP or manual order confirmation.
+
+
+## 11 December 2026 follow-up review
+
+### Source-level checks and changes in this follow-up
+- Reviewed the public API order/receipt path, admin middleware and permission checks, admin login/session handling, request-body parser, security tests, Next.js security headers, and storefront image rendering.
+- Tightened mutation request media-type validation. The parser now accepts only `application/json` (optionally UTF-8 charset), rather than any content-type string containing that substring. Added regression checks for rejected `text/plain; application/json` and accepted UTF-8 JSON.
+- Removed the second, process-local admin-login failed-attempt lockout from the route. The route already uses the shared persistent atomic rate limiter for both IP and normalized account identifiers; relying on that shared limiter avoids inconsistent per-serverless-instance lockout state.
+- Added a product gallery that rotates through the real product image list, pauses on hover/focus, supports manual arrows/thumbnails and pause/resume, and respects reduced-motion preferences. It does not fabricate duplicate images when a product has only one image.
+- Updated the product editor guidance to add 3–5 distinct product angles. Product records with only one saved image will still show one image until more genuine photos are uploaded.
+- Removed the blocking cinematic intro overlay from the homepage. Added restrained glass surfaces, soft ambient gradients and reduced-motion safeguards.
+
+### Remaining verification / limitations
+- This was a source-level review, not a third-party penetration test or proof that no unknown vulnerabilities exist.
+- Vercel build/deployment checks must pass before these changes are merged or considered live.
+- The current Content-Security-Policy sets object/base/form restrictions but is not a full nonce-based script policy. A strict script policy should be implemented with a tested Next.js nonce strategy rather than adding a brittle policy that breaks app scripts.
+- Production environment secrets, MongoDB indexes/permissions, Cloudflare Turnstile activation, production dependency audit, and live admin permission behaviour still need deployment/account-level verification.
+
+
+### 11 December 2026 dependency audit follow-up
+- GitHub Actions initially detected 2 critical and 1 moderate production dependency advisories. The audit output identified MongoDB Node driver <7.8.0, Next.js <=15.5.28, and cross-spawn <7.1.1.
+- Updated the manifest to MongoDB 7.8.0, Next.js 15.5.29, and cross-spawn override 7.1.1. The initial regenerated-lockfile run confirmed MongoDB and Next.js no longer appeared in the production audit, but cross-spawn 7.1.0 still triggered a newer high-severity advisory; the override has since been raised to 7.1.1.
+- Final npm audit, clean install, regression tests and production build for the latest lockfile are still pending. Do not call the dependency remediation complete until those checks pass and the deployed artifact is verified.
+- Upload route now rejects missing/invalid Content-Length and non-multipart requests before calling request.formData(), with a regression test for missing Content-Length.
