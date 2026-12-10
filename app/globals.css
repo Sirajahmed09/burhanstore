@@ -142,3 +142,54 @@ html {
   background: linear-gradient(90deg, #f0f0f0 0px, #f8f8f8 40px, #f0f0f0 80px);
   background-size: 200px 100%;
 }
+
+
+/* BURHAN premium glass language: quiet depth, warm metal accents, no noisy motion. */
+:root {
+  --burhan-ink: #0b1118;
+  --burhan-glass: rgba(255, 255, 255, 0.72);
+  --burhan-glass-border: rgba(255, 255, 255, 0.58);
+  --burhan-champagne: #d6c29a;
+}
+
+.burhan-glass-panel {
+  background: linear-gradient(145deg, rgba(255,255,255,.82), rgba(255,255,255,.58));
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: 0 24px 70px rgba(15,23,42,.09), inset 0 1px 0 rgba(255,255,255,.85);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+.burhan-glass-dark {
+  background: linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.035));
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 24px 70px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+
+.burhan-glass-panel,
+.burhan-glass-dark {
+  transition: border-color .28s ease, box-shadow .28s ease, transform .28s cubic-bezier(.2,.8,.2,1);
+}
+
+.burhan-glass-panel:hover,
+.burhan-glass-dark:hover {
+  border-color: rgba(214,194,154,.48);
+  box-shadow: 0 28px 80px rgba(15,23,42,.13), inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+.burhan-gallery img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
