@@ -429,7 +429,8 @@ export async function GET(request) {
       const ordersCol = await getCollection('orders');
       const status = searchParams.get('status');
       const filter = status ? { status } : {};
-      const orders = await ordersCol.find(filter).sort({ createdAt: -1 }).toArray();
+      // Do not load bulky customer payment images into the orders table; the authenticated single-order detail endpoint serves the slip when opened.
+      const orders = await ordersCol.find(filter).project({ paymentProof: 0 }).sort({ createdAt: -1 }).toArray();
 
       return successResponse({
         orders,
