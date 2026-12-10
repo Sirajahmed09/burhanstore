@@ -93,35 +93,50 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
   const { cart, addToCart, updateQuantity } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
-  // Load related products & real reviews
+  // Load related products & real reviews. A slow reviews endpoint must not leave
+  // the product page stuck on an infinite loading state.
   useEffect(() => {
-    if (product) {
-      trackViewItem(product);
-      
-      // Load related products if needed
-      if (initialRelated.length === 0 && product.slug) {
-        fetch(`/api/products/${product.slug}/related?_t=${Date.now()}`, { cache: 'no-store' })
-          .then(res => (res.ok ? res.json() : { products: [] }))
-          .then(relData => {
-            setRelatedProducts(relData.products || []);
-          })
-          .catch(err => console.error('Failed to load related products:', err));
-      }
-
-      // Load real customer reviews
-      const targetId = product._id || product.slug;
-      fetch(`/api/reviews/${targetId}?_t=${Date.now()}`, { cache: 'no-store' })
-        .then(res => (res.ok ? res.json() : { reviews: [] }))
-        .then(data => {
-          setReviews(data?.reviews || []);
-          setReviewsLoading(false);
-        })
-        .catch(err => {
-          console.error('Failed to load reviews:', err);
-          setReviewsLoading(false);
-        });
+    if (!product) {
+      setReviews([]);
+      setReviewsLoading(false);
+      return;
     }
-  }, [product, initialRelated.length]);
+
+    let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    setReviewsLoading(true);
+    trackViewItem(product);
+
+    if (initialRelated.length === 0 && product.slug) {
+      fetch(`/api/products/${encodeURIComponent(product.slug)}/related?_t=${Date.now()}`, { cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : { products: [] }))
+        .then(relData => { if (active) setRelatedProducts(Array.isArray(relData?.products) ? relData.products : []); })
+        .catch(err => { if (active) console.error('Failed to load related products:', err); });
+    }
+
+    const targetId = product._id || product.slug;
+    fetch(`/api/reviews/${encodeURIComponent(targetId)}?_t=${Date.now()}`, {
+      cache: 'no-store',
+      signal: controller.signal
+    })
+      .then(res => (res.ok ? res.json() : { reviews: [] }))
+      .then(data => { if (active) setReviews(Array.isArray(data?.reviews) ? data.reviews : []); })
+      .catch(err => {
+        if (active && err?.name !== 'AbortError') console.error('Failed to load reviews:', err);
+        if (active) setReviews([]);
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        if (active) setReviewsLoading(false);
+      });
+
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [product?._id, product?.slug, initialRelated.length]);
 
   const handleAddToCart = () => {
     if (selectedProduct && product.stock > 0) {
