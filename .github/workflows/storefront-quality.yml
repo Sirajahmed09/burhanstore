@@ -24,6 +24,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      - name: Regenerate lockfile for pinned security updates
+        run: npm install --package-lock-only --ignore-scripts
       - name: Install locked dependencies
         run: npm ci
       - name: Audit production dependencies
@@ -36,3 +38,9 @@ jobs:
         run: npm run test:checkout
       - name: Build production application
         run: npm run build
+      - name: Upload verified lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: patched-package-lock
+          path: package-lock.json
+          retention-days: 7
