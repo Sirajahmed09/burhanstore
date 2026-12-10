@@ -278,7 +278,16 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
           <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Left: Product Images Gallery */}
             <div className="md:col-span-6 lg:col-span-6">
-              <AutoProductGallery images={productImages} alt={`${product.name} — BURHAN STORE`} className="!border-slate-200/80 !bg-white/90" />
+              <div className="relative">
+                <AutoProductGallery images={productImages} alt={`${product.name} — BURHAN STORE`} className="!border-slate-200/80 !bg-white/90" />
+                <div className="pointer-events-none absolute left-5 top-5 z-30 flex flex-col items-start gap-1.5">
+                  {discountPercent > 0 && <span className="rounded-md bg-[#B91C1C] px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg">{discountPercent}% OFF</span>}
+                  {badgeText && <span className="rounded-md border border-white/20 bg-slate-950/75 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[#D6C29A] shadow-lg backdrop-blur-xl">{badgeText}</span>}
+                </div>
+                <button type="button" onClick={() => toggleWishlist(product)} aria-label="Save to Wishlist" aria-pressed={isInWishlist(product._id)} className="absolute right-5 top-5 z-30 grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-white/85 text-slate-700 shadow-lg backdrop-blur-xl transition hover:scale-105 hover:text-rose-600">
+                  <Heart className={`h-5 w-5 ${isInWishlist(product._id) ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`} />
+                </button>
+              </div>
             </div>
 
             {/* Right: Product Purchasing & Specs */}
