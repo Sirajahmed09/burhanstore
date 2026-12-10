@@ -56,7 +56,6 @@ export default function Hero({ flagshipProduct, databaseUnavailable = false }) {
             className="order-1 mx-auto w-full max-w-[390px] lg:order-2 lg:max-w-none"
           >
             <div className="group relative">
-              <Link href={`/shop/${product.slug}`} aria-label={`View ${product.name}`} className="absolute inset-0 z-10 rounded-[28px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D6C29A]" />
               <AutoProductGallery images={product.images} thumbnail={product.thumbnail || imageSrc} image={product.image} alt={`${product.name} by BURHAN STORE`} showThumbnails={false} className="relative z-0" />
               {discountPercent > 0 && (
                 <span className="absolute left-5 top-5 rounded-full bg-[#B9A47C] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#111318] shadow-lg">
