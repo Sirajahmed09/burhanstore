@@ -116,6 +116,28 @@ export default function OrderDetailsPage({ params }) {
     }
   };
 
+  const handleVerifyPayment = async () => {
+    if (!orderId || !order?.paymentProof || order.paymentStatus !== 'pending_verification') return;
+    if (!window.confirm('Have you checked your Easypaisa account and confirmed this exact amount was received? Only continue if funds are visible in your account.')) return;
+    setUpdating(true);
+    setUpdateToast(null);
+    try {
+      const res = await fetch(`/api/admin/orders/${orderId}/payment`, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ action: 'mark_received' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Payment verification failed');
+      setOrder(data.order);
+      setUpdateToast({ type: 'success', message: 'Payment manually marked as received.' });
+    } catch (error) {
+      setUpdateToast({ type: 'error', message: error.message || 'Payment verification failed' });
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   useEffect(() => {
     if (orderId) {
       fetchOrderDetails();
@@ -340,6 +362,31 @@ export default function OrderDetailsPage({ params }) {
             </div>
           </div>
         </div>
+
+        {order.paymentMethod === 'easypaisa' && (
+          <section className="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-bold text-gray-900">Easypaisa Payment Verification</h2>
+                <p className="text-sm text-gray-600 mt-1">Amount due: PKR {Number(order.total || 0).toLocaleString()} · Till 995122614</p>
+                <p className="text-sm font-semibold mt-1">Status: {order.paymentStatus === 'received' ? 'Payment received' : 'Pending manual verification'}</p>
+                {order.paymentReceivedAt && <p className="text-xs text-gray-500 mt-1">Verified {new Date(order.paymentReceivedAt).toLocaleString()} by {order.paymentReceivedBy?.name || 'Admin'}</p>}
+              </div>
+              {order.paymentStatus === 'pending_verification' && (
+                <button type="button" onClick={handleVerifyPayment} disabled={updating} className="px-4 py-3 rounded-xl bg-emerald-700 text-white text-sm font-bold disabled:opacity-50">
+                  {updating ? 'Saving...' : 'Confirm Payment Received'}
+                </button>
+              )}
+            </div>
+            {order.paymentProof && <div className="mt-4">
+              <p className="text-xs font-bold uppercase text-gray-500 mb-2">Customer payment slip</p>
+              <a href={order.paymentProof} target="_blank" rel="noopener noreferrer" className="inline-block">
+                <img src={order.paymentProof} alt="Customer uploaded Easypaisa payment slip" className="max-w-full max-h-[520px] rounded-xl border border-gray-200 object-contain" />
+              </a>
+            </div>}
+            <p className="text-xs text-amber-700 mt-3">Important: verify the actual credit in your Easypaisa account, not just the screenshot, before marking payment received.</p>
+          </section>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column: Ordered Items and Financials */}
