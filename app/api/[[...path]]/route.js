@@ -466,7 +466,7 @@ export async function POST(request) {
 
     // Create order - WITH SERVER-SIDE PRICE VALIDATION & ACTIVE CHECK
     if (path === 'orders') {
-      const body = await readJsonBody(request);
+      const body = await readJsonBody(request, 1_000_000);
       await consumeRateLimit('order-requests-ip', clientAddress(request), 60, 15 * 60 * 1000);
       if (body.website) return errorResponse('Unable to place order', 400);
       if (typeof body.clientReferenceId !== 'string' || !/^[A-Za-z0-9_-]{8,100}$/.test(body.clientReferenceId)) return errorResponse('Please refresh checkout and try again', 400);
