@@ -33,7 +33,7 @@ export default function AutoProductGallery({
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
 
-  useEffect(() => setActive(0), [slides.length, slides[0]]);
+  const activeIndex = slides.length ? active % slides.length : 0;
   useEffect(() => {
     if (!autoPlay || paused || reducedMotion || slides.length < 2) return undefined;
     const timer = window.setInterval(() => {
@@ -60,14 +60,14 @@ export default function AutoProductGallery({
       <div className="relative aspect-square overflow-hidden rounded-[21px] bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,.12),transparent_55%),linear-gradient(145deg,#202832,#0b1016)] sm:rounded-[27px]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={slides[active]}
+            key={slides[activeIndex]}
             className="absolute inset-0"
             initial={reducedMotion ? false : { opacity: 0, scale: 1.025 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
             transition={{ duration: reducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Image src={slides[active]} alt={alt + (slides.length > 1 ? ` — view ${active + 1}` : '')} fill priority={active === 0} sizes="(max-width: 1024px) 92vw, 48vw" className="object-contain p-3 sm:p-5" />
+            <Image src={slides[activeIndex]} alt={alt + (slides.length > 1 ? ` — view ${activeIndex + 1}` : '')} fill priority={active === 0} sizes="(max-width: 1024px) 92vw, 48vw" className="object-contain p-3 sm:p-5" />
           </motion.div>
         </AnimatePresence>
         {slides.length > 1 && (
@@ -78,9 +78,9 @@ export default function AutoProductGallery({
             <button type="button" onClick={() => move(1)} aria-label="Next product image" className="absolute right-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/35 text-white shadow-lg backdrop-blur-xl transition hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               <ChevronRight className="h-5 w-5" />
             </button>
-            <div className={showThumbnails ? "absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1.5 backdrop-blur-xl" : "absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1.5 backdrop-blur-xl"} aria-label={`Image ${active + 1} of ${slides.length}`}>
+            <div className={showThumbnails ? "absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1.5 backdrop-blur-xl" : "absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1.5 backdrop-blur-xl"} aria-label={`Image ${activeIndex + 1} of ${slides.length}`}>
               {slides.map((_, index) => (
-                <button key={index} type="button" onClick={() => setActive(index)} aria-label={`Show image ${index + 1}`} aria-current={active === index ? 'true' : undefined} className={`h-1.5 rounded-full transition-all duration-300 ${active === index ? 'w-6 bg-white' : 'w-1.5 bg-white/45 hover:bg-white/80'}`} />
+                <button key={index} type="button" onClick={() => setActive(index)} aria-label={`Show image ${index + 1}`} aria-current={activeIndex === index ? 'true' : undefined} className={`h-1.5 rounded-full transition-all duration-300 ${active === index ? 'w-6 bg-white' : 'w-1.5 bg-white/45 hover:bg-white/80'}`} />
               ))}
             </div>
             <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume image rotation' : 'Pause image rotation'} className="absolute right-3 top-3 z-20 grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-black/35 text-white/85 backdrop-blur-xl transition hover:bg-black/60">
