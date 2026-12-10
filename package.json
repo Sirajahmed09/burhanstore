@@ -20,7 +20,7 @@
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "test:security": "node scripts/test-security.mjs"
+    "test:security": "node scripts/test-security.mjs && node scripts/test-secure-upload.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "5.1.1",
