@@ -4,7 +4,7 @@ import { getColourVariants, colourPriceRange } from '@/lib/commerce/colourVarian
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import AutoProductGallery from '@/components/product/AutoProductGallery';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, ShoppingBag, ShieldCheck } from 'lucide-react';
 import { useCart } from '@/lib/contexts/CartContext';
@@ -106,22 +106,14 @@ export default function FeaturedProduct({ initialProduct = null }) {
           <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Product Image Column */}
             <div className="md:col-span-6 lg:col-span-5">
-              <Link href={`/shop/${displayProduct.slug}`} className="block group">
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#F4F2ED] shadow-sm border border-[#E2DDD5] p-3 sm:p-4">
-                  <Image
-                    src={imageSrc}
-                    alt={`${displayProduct.name} - BURHAN STORE`}
-                    fill
-                    referrerPolicy="no-referrer"
-                    className="object-cover rounded-xl group-hover:scale-105 transition-transform duration-500"
-                  />
-                  {discountPercent > 0 && (
-                    <div className="absolute top-4 left-4 bg-[#B9A47C] text-[#0B0D10] text-xs font-extrabold px-3 py-1 rounded-md uppercase tracking-wider shadow-sm">
-                      {discountPercent}% OFF
-                    </div>
-                  )}
-                </div>
-              </Link>
+              <div className="relative">
+                <AutoProductGallery images={displayProduct.images} thumbnail={displayProduct.thumbnail || imageSrc} image={displayProduct.image} alt={`${displayProduct.name} — BURHAN STORE`} className="!border-[#E2DDD5] !bg-white/75" />
+                {discountPercent > 0 && (
+                  <div className="pointer-events-none absolute left-5 top-5 z-30 rounded-md bg-[#D6C29A] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#111318] shadow-lg">
+                    {discountPercent}% OFF
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Product Details Column */}
