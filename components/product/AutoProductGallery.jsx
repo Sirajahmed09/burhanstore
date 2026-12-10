@@ -78,7 +78,7 @@ export default function AutoProductGallery({
             <button type="button" onClick={() => move(1)} aria-label="Next product image" className="absolute right-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/35 text-white shadow-lg backdrop-blur-xl transition hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               <ChevronRight className="h-5 w-5" />
             </button>
-            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1.5 backdrop-blur-xl" aria-label={`Image ${active + 1} of ${slides.length}`}>
+            <div className={showThumbnails ? "absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1.5 backdrop-blur-xl" : "absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-1.5 backdrop-blur-xl"} aria-label={`Image ${active + 1} of ${slides.length}`}>
               {slides.map((_, index) => (
                 <button key={index} type="button" onClick={() => setActive(index)} aria-label={`Show image ${index + 1}`} aria-current={active === index ? 'true' : undefined} className={`h-1.5 rounded-full transition-all duration-300 ${active === index ? 'w-6 bg-white' : 'w-1.5 bg-white/45 hover:bg-white/80'}`} />
               ))}
