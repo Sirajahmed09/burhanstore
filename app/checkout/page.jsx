@@ -41,6 +41,9 @@ export default function CheckoutPage() {
   const [humanToken, setHumanToken] = useState('');
   const [challengeReset, setChallengeReset] = useState(0);
   const [validationWarning, setValidationWarning] = useState('');
+  const [paymentProof, setPaymentProof] = useState('');
+  const [paymentProofName, setPaymentProofName] = useState('');
+  const [paymentProofError, setPaymentProofError] = useState('');
 
   const { settings, error: settingsError, loading: settingsLoading } = useStoreSettings();
   const shippingCost = resolveShippingFee(settings || {}, formData);
@@ -120,6 +123,7 @@ export default function CheckoutPage() {
     if (!formData.city.trim()) newErrors.city = 'City is required';
     if (!formData.address.trim()) newErrors.address = 'Delivery address is required';
     if (!formData.paymentMethod) newErrors.paymentMethod = 'Payment method is required';
+    if (formData.paymentMethod === 'easypaisa' && !paymentProof) newErrors.paymentProof = 'Please upload your Easypaisa payment slip.';
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) newErrors.email = 'Please enter a valid email address';
 
     setErrors(newErrors);
@@ -194,6 +198,7 @@ export default function CheckoutPage() {
           address: formData.address.trim()
         },
         paymentMethod: formData.paymentMethod,
+        ...(formData.paymentMethod === 'easypaisa' ? { paymentProof } : {}),
         notes: formData.notes ? formData.notes.trim() : ''
       };
 
@@ -487,32 +492,49 @@ export default function CheckoutPage() {
                 </h2>
 
                 <div className="space-y-3">
-                  {/* COD */}
-                  <label className={`flex items-start p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                    formData.paymentMethod === 'cod'
-                      ? 'border-cyan-500 bg-cyan-50/30'
-                      : 'border-slate-200 hover:border-slate-300 bg-white'
-                  }`}>
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="cod"
-                      checked={formData.paymentMethod === 'cod'}
-                      onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
-                      className="mt-1 w-4 h-4 accent-cyan-600"
-                    />
+                  {/* Easypaisa manual transfer */}
+                  <label className={`flex items-start p-4 rounded-xl border-2 cursor-pointer transition-all ${formData.paymentMethod === 'easypaisa' ? 'border-cyan-500 bg-cyan-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'}`}>
+                    <input type="radio" name="paymentMethod" value="easypaisa" checked={formData.paymentMethod === 'easypaisa'} onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })} className="mt-1 w-4 h-4 accent-cyan-600" />
                     <div className="ml-3.5">
-                      <div className="font-bold text-sm sm:text-base text-slate-900">
-                        Cash on Delivery (COD)
-                      </div>
-                      <div className="text-xs text-slate-600 mt-0.5">
-                        Pay cash directly to the courier rider upon receiving your parcel at your doorstep anywhere in Pakistan.
-                      </div>
+                      <div className="font-bold text-sm sm:text-base text-slate-900">Easypaisa / Raast QR</div>
+                      <div className="text-xs text-slate-600 mt-0.5">Pay now and upload the transaction slip. Your order stays pending until our team verifies the payment manually.</div>
                     </div>
                   </label>
-
+                  {formData.paymentMethod === 'easypaisa' && (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-3">
+                      <div className="text-sm font-bold text-slate-900">Scan with Easypaisa App</div>
+                      <Image src="/easypaisa-merchant-qr.svg" alt="BURHAN STORE Easypaisa merchant QR code" width={280} height={280} className="mx-auto rounded-lg bg-white p-2" unoptimized />
+                      <div className="text-sm text-slate-800"><b>Merchant:</b> Burrhan Comunication<br/><b>Merchant Till:</b> 995122614<br/><b>Amount:</b> PKR {total.toLocaleString()}</div>
+                      <p className="text-xs text-slate-700">Transfer the exact order total. Do not upload a screenshot of an uncompleted or failed transaction.</p>
+                      <label className="block text-xs font-bold text-slate-800">Upload payment slip (JPG, PNG or WebP; max 700 KB) *
+                        <input type="file" accept="image/jpeg,image/png,image/webp" className="block w-full mt-2 text-sm" onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          setPaymentProofError('');
+                          if (!file) { setPaymentProof(''); setPaymentProofName(''); return; }
+                          if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 700 * 1024) {
+                            setPaymentProof(''); setPaymentProofName(''); setPaymentProofError('Choose a JPG, PNG or WebP image smaller than 700 KB.'); e.target.value = ''; return;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = () => { setPaymentProof(String(reader.result || '')); setPaymentProofName(file.name); };
+                          reader.onerror = () => setPaymentProofError('Could not read the image. Please try again.');
+                          reader.readAsDataURL(file);
+                        }} />
+                      </label>
+                      {paymentProofName && <p className="text-xs text-emerald-800">Slip attached: {paymentProofName}</p>}
+                      {paymentProofError && <p role="alert" className="text-xs text-red-700">{paymentProofError}</p>}
+                      {errors.paymentProof && <p role="alert" className="text-xs text-red-700">{errors.paymentProof}</p>}
+                    </div>
+                  )}
+                  {/* COD */}
+                  <label className={`flex items-start p-4 rounded-xl border-2 cursor-pointer transition-all ${formData.paymentMethod === 'cod' ? 'border-cyan-500 bg-cyan-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'}`}>
+                    <input type="radio" name="paymentMethod" value="cod" checked={formData.paymentMethod === 'cod'} onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })} className="mt-1 w-4 h-4 accent-cyan-600" />
+                    <div className="ml-3.5">
+                      <div className="font-bold text-sm sm:text-base text-slate-900">Cash on Delivery (COD)</div>
+                      <div className="text-xs text-slate-600 mt-0.5">Pay cash directly to the courier rider upon receiving your parcel at your doorstep anywhere in Pakistan.</div>
+                    </div>
+                  </label>
                 </div>
-                <p className="text-xs text-slate-600">Online payment is currently unavailable. You can complete your order with Cash on Delivery.</p>
+                <p className="text-xs text-slate-600">Easypaisa orders remain unpaid and pending verification until an admin confirms the received payment. COD orders are paid to the courier on delivery.</p>
               </div>
             </div>
 
