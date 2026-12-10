@@ -58,7 +58,7 @@ export default function FeaturedProduct({ initialProduct = null }) {
 
   if (!product) return null;
   const displayProduct = product;
-  const imageSrc = displayProduct.thumbnail || displayProduct.images?.[0] || '/images/burhan_pro2_earbuds.jpg';
+  const imageSrc = displayProduct.thumbnail || displayProduct.images?.[0] || displayProduct.image;
   const hasColours = getColourVariants(displayProduct).length > 0;
   const priceRange = colourPriceRange(displayProduct);
   const discountPercent = hasColours ? 0 : calculateValidDiscount(displayProduct.price, displayProduct.oldPrice);
