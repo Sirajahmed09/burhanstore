@@ -274,7 +274,7 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
         {/* ========================================================= */}
         {/* SECTION 1: PRODUCT HERO */}
         {/* ========================================================= */}
-        <section className="bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 p-4 sm:p-6 md:p-8 lg:p-10 shadow-xs mb-8">
+        <section className="burhan-glass-panel rounded-2xl md:rounded-3xl p-4 sm:p-6 md:p-8 lg:p-10 mb-8">
           <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Left: Product Images Gallery */}
             <div className="md:col-span-6 lg:col-span-6">
