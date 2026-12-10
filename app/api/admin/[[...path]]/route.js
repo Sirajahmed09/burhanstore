@@ -429,7 +429,8 @@ export async function GET(request) {
       const ordersCol = await getCollection('orders');
       const status = searchParams.get('status');
       const filter = status ? { status } : {};
-      const orders = await ordersCol.find(filter).sort({ createdAt: -1 }).toArray();
+      // Do not load bulky customer payment images into the orders table; the authenticated single-order detail endpoint serves the slip when opened.
+      const orders = await ordersCol.find(filter).project({ paymentProof: 0 }).sort({ createdAt: -1 }).toArray();
 
       return successResponse({
         orders,
@@ -939,6 +940,32 @@ export async function POST(request) {
       });
 
       return successResponse({ success: true, category: newCategory }, 201);
+    }
+
+    // Verify an Easypaisa payment manually. Only authorized order managers can mark funds received.
+    if (path.startsWith('orders/') && path.endsWith('/payment')) {
+      const permCheck = await requirePermission(request, 'orders:update_status');
+      if (!permCheck.authorized) return errorResponse('Forbidden: You do not have permission to verify payments', 403);
+      const orderId = path.split('/')[1];
+      const body = await readJsonBody(request);
+      if (body.action !== 'mark_received') return errorResponse('Unsupported payment action', 400);
+      const ordersCol = await getCollection('orders');
+      const order = await ordersCol.findOne(buildIdQuery(orderId));
+      if (!order) return errorResponse('Order not found', 404);
+      if (order.paymentMethod !== 'easypaisa' || order.paymentStatus !== 'pending_verification' || !order.paymentProof) {
+        return errorResponse('This order has no pending Easypaisa proof to verify.', 409);
+      }
+      const now = new Date().toISOString();
+      const timeline = Array.isArray(order.timeline) ? order.timeline : [];
+      timeline.push({ status: 'payment_received', timestamp: now, message: `Easypaisa payment manually verified by ${auth.user.name} (${auth.user.role})` });
+      const result = await ordersCol.updateOne(
+        { _id: order._id, paymentStatus: 'pending_verification' },
+        { $set: { paymentStatus: 'received', paymentReceivedAt: now, paymentReceivedBy: { id: auth.user.id, name: auth.user.name, role: auth.user.role }, timeline, updatedAt: now } }
+      );
+      if (result?.matchedCount !== 1) return errorResponse('Payment status changed. Refresh and try again.', 409);
+      const updated = await ordersCol.findOne({ _id: order._id });
+      await logAuditEvent({ action: 'ORDER_PAYMENT_VERIFIED', actor: auth.user, targetType: 'order', targetId: order._id, targetName: `Order #${String(order._id).slice(0, 8)}`, details: { paymentMethod: 'easypaisa', amount: order.total } });
+      return successResponse({ success: true, message: 'Payment marked as received', order: updated });
     }
 
     // 7. Update Order Status
