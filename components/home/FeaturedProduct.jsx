@@ -39,7 +39,7 @@ export default function FeaturedProduct({ initialProduct = null }) {
 
   if (loading) {
     return (
-      <section className="py-16 md:py-24 bg-[#F4F2ED] border-b border-[#E2DDD5]">
+      <section className="relative overflow-hidden py-16 md:py-24 bg-[radial-gradient(ellipse_at_80%_20%,rgba(214,194,154,.16),transparent_38%),linear-gradient(180deg,#f7f5f0,#ece9e2)] border-b border-[#E2DDD5]">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid md:grid-cols-2 gap-8 items-center animate-pulse">
             <div className="aspect-square bg-[#EAE6DF] rounded-3xl" />
@@ -102,7 +102,7 @@ export default function FeaturedProduct({ initialProduct = null }) {
         </div>
 
         {/* Featured Card */}
-        <div className="bg-white border border-[#E2DDD5] rounded-3xl p-6 sm:p-8 md:p-12 shadow-sm">
+        <div className="burhan-glass-panel rounded-[30px] p-5 sm:p-8 md:p-12">
           <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Product Image Column */}
             <div className="md:col-span-6 lg:col-span-5">
