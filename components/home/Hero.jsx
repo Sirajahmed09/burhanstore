@@ -45,7 +45,7 @@ export default function Hero({ flagshipProduct, databaseUnavailable = false }) {
   };
 
   return (
-    <section className="relative isolate overflow-hidden border-b border-white/10 bg-[#0B0D10] text-white">
+    <section className="relative isolate overflow-hidden border-b border-white/10 bg-[radial-gradient(ellipse_at_78%_28%,rgba(214,194,154,.12),transparent_34%),linear-gradient(135deg,#0a1017,#111923_55%,#0a1017)] text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[#B9A47C]/10 blur-[120px]" />
       <div className="container relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-7 sm:pb-16 sm:pt-12 lg:py-20">
         <div className="grid items-center gap-7 lg:grid-cols-2 lg:gap-16">
