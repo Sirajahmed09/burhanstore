@@ -12,10 +12,7 @@ import {
   requireAuth,
   requireRole,
   requirePermission,
-  requireOwner,
-  isRateLimited,
-  recordFailedAttempt,
-  clearRateLimit
+  requireOwner
 } from '@/lib/admin/middleware';
 import {
   ROLES,
@@ -493,16 +490,6 @@ export async function POST(request) {
       await consumeRateLimit('admin-login-ip', clientAddress(request), 20, 15 * 60 * 1000);
       await consumeRateLimit('admin-login-account', cleanEmail, 8, 15 * 60 * 1000);
 
-      // SECURITY: Check brute force lockout (5+ failed attempts)
-      const rateLimitStatus = isRateLimited(cleanEmail);
-      if (rateLimitStatus.locked) {
-        const minutesLeft = Math.ceil(rateLimitStatus.resetIn / 60000);
-        return errorResponse(
-          `Security lockout: Too many failed login attempts. Please try again in ${minutesLeft} minute(s).`,
-          429
-        );
-      }
-
       const adminsCol = await getCollection('admins');
 
       // Look up admin by email or identifier
@@ -514,7 +501,6 @@ export async function POST(request) {
       });
 
       if (!admin) {
-        recordFailedAttempt(cleanEmail);
         return errorResponse('Invalid credentials', 401);
       }
 
@@ -524,12 +510,8 @@ export async function POST(request) {
 
       const isValid = await verifyPassword(password, admin.password);
       if (!isValid) {
-        recordFailedAttempt(cleanEmail);
         return errorResponse('Invalid credentials', 401);
       }
-
-      // Password is correct - clear failed attempts
-      clearRateLimit(cleanEmail);
 
       const assignedRole = (admin.role === 'superadmin' || admin.role === 'owner') ? ROLES.OWNER : (admin.role || ROLES.EMPLOYEE);
 
