@@ -28,7 +28,7 @@ export default function Hero({ flagshipProduct, databaseUnavailable = false }) {
   }
 
   const product = flagshipProduct;
-  const imageSrc = product.thumbnail || product.images?.[0] || '/images/burhan_pro2_earbuds.jpg';
+  const imageSrc = product.thumbnail || product.images?.[0] || product.image;
   const hasColours = getColourVariants(product).length > 0;
   const priceRange = colourPriceRange(product);
   const hasDiscount = !hasColours && product.oldPrice && product.oldPrice > product.price;
