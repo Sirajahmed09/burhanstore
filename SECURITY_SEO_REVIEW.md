@@ -57,3 +57,10 @@ No real order, real card transaction, credential reset or deletion of production
 - Vercel build/deployment checks must pass before these changes are merged or considered live.
 - The current Content-Security-Policy sets object/base/form restrictions but is not a full nonce-based script policy. A strict script policy should be implemented with a tested Next.js nonce strategy rather than adding a brittle policy that breaks app scripts.
 - Production environment secrets, MongoDB indexes/permissions, Cloudflare Turnstile activation, production dependency audit, and live admin permission behaviour still need deployment/account-level verification.
+
+
+### 11 December 2026 dependency audit follow-up
+- GitHub Actions initially detected 2 critical and 1 moderate production dependency advisories. The audit output identified MongoDB Node driver <7.8.0, Next.js <=15.5.28, and cross-spawn <7.1.1.
+- Updated the manifest to MongoDB 7.8.0, Next.js 15.5.29, and cross-spawn override 7.1.1. The initial regenerated-lockfile run confirmed MongoDB and Next.js no longer appeared in the production audit, but cross-spawn 7.1.0 still triggered a newer high-severity advisory; the override has since been raised to 7.1.1.
+- Final npm audit, clean install, regression tests and production build for the latest lockfile are still pending. Do not call the dependency remediation complete until those checks pass and the deployed artifact is verified.
+- Upload route now rejects missing/invalid Content-Length and non-multipart requests before calling request.formData(), with a regression test for missing Content-Length.
