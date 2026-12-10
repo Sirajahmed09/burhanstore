@@ -1,0 +1,36 @@
+name: Storefront quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_ENV: test
+      ADMIN_JWT_SECRET: ci-only-secret-never-use-in-production-32-bytes-minimum
+      NEXT_PUBLIC_BASE_URL: https://burhanstore.com
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lint application
+        run: npm run lint
+      - name: Run security regression tests
+        run: npm run test:security
+      - name: Run checkout and order integrity tests
+        run: npm run test:checkout
+      - name: Build production application
+        run: npm run build
