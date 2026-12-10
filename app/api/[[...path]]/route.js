@@ -491,7 +491,14 @@ export async function POST(request) {
         if (typeof body.customer[field] !== 'string' || !body.customer[field].trim() || body.customer[field].length > maximum) return errorResponse('Please check your delivery details', 400);
       }
       if (body.customer.email && (typeof body.customer.email !== 'string' || body.customer.email.length > 254)) return errorResponse('Invalid email address', 400);
-      if (body.paymentMethod !== 'cod') return errorResponse('This payment method is unavailable. Please select Cash on Delivery.', 400);
+      if (!['cod', 'easypaisa'].includes(body.paymentMethod)) return errorResponse('Please select a supported payment method.', 400);
+      let paymentProof = '';
+      if (body.paymentMethod === 'easypaisa') {
+        paymentProof = typeof body.paymentProof === 'string' ? body.paymentProof : '';
+        if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(paymentProof) || paymentProof.length > 960000) {
+          return errorResponse('A valid payment slip image (maximum 700 KB) is required for Easypaisa orders.', 400);
+        }
+      }
       if (!String(body.customer.name).trim() || !String(body.customer.address).trim() || !String(body.customer.city || '').trim() || !String(body.customer.province || '').trim()) return errorResponse('Name, province, city and complete delivery address are required', 400);
       if (body.customer.alternatePhone && !normalizePakistaniPhone(body.customer.alternatePhone)) return errorResponse('Invalid alternate phone number', 400);
       if (body.customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.customer.email))) return errorResponse('Invalid email address', 400);
@@ -596,7 +603,9 @@ export async function POST(request) {
         subtotal: calculatedSubtotal,
         shipping: shipping,
         total: calculatedTotal,
-        paymentMethod: 'cod',
+        paymentMethod: body.paymentMethod,
+        paymentStatus: body.paymentMethod === 'easypaisa' ? 'pending_verification' : 'unpaid',
+        ...(body.paymentMethod === 'easypaisa' ? { paymentProof, paymentProofUploadedAt: new Date().toISOString() } : {}),
         status: 'pending',
         notes: body.notes ? String(body.notes).trim() : '',
         ...(body.clientReferenceId ? { clientReferenceId: String(body.clientReferenceId).trim() } : {}),
