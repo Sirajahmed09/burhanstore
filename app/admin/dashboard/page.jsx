@@ -108,6 +108,11 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        <Link href="/admin/owner-recovery" className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 hover:bg-amber-100">
+          <ShieldCheck className="w-4 h-4" />
+          Temporary Owner Password Recovery
+        </Link>
+
         {/* Pending Approvals Alert Banner for Owner */}
         {stats?.pendingApprovalsCount > 0 && (
           <div className="p-4 sm:p-5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 shadow-xs">
