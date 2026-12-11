@@ -589,6 +589,44 @@ export async function POST(request) {
       return response;
     }
 
+    // TEMPORARY owner recovery: only the pre-existing manager login may use this route.
+    // Keep disabled unless TEMP_MANAGER_OWNER_RESET_ENABLED=true in the deployment environment.
+    if (path === 'auth/manager-owner-reset') {
+      const auth = await requireAuth(request);
+      if (!auth.authenticated) return errorResponse('Unauthorized', 401);
+      if (process.env.TEMP_MANAGER_OWNER_RESET_ENABLED !== 'true') return errorResponse('Temporary recovery is disabled', 404);
+      if (auth.user.role !== ROLES.MANAGER || auth.user.id !== '4fd6657a-06f9-4de1-991d-7404f59ce4d1' || auth.user.email !== 'manager@burhan') {
+        return errorResponse('Forbidden: designated manager account required', 403);
+      }
+      await consumeRateLimit('temporary-owner-reset-manager', auth.user.id, 2, 60 * 60 * 1000);
+      await consumeRateLimit('temporary-owner-reset-ip', clientAddress(request), 3, 60 * 60 * 1000);
+      const body = await readJsonBody(request);
+      if (typeof body.password !== 'string' || body.password.length < 16 || body.password.length > 128) {
+        return errorResponse('Password must be 16–128 characters', 400);
+      }
+      const adminsCol = await getCollection('admins');
+      const owner = await adminsCol.findOne({ _id: 'admin-owner-siraj', email: 'siraj@mainadmin', role: ROLES.OWNER, status: 'active' });
+      if (!owner) return errorResponse('Primary owner account unavailable', 404);
+      const update = await adminsCol.updateOne(
+        { _id: owner._id, email: owner.email, role: ROLES.OWNER, status: 'active' },
+        { $set: {
+          password: await hashPassword(body.password),
+          sessionVersion: (owner.sessionVersion || 0) + 1,
+          updatedAt: new Date().toISOString()
+        } }
+      );
+      if (update.matchedCount !== 1) return errorResponse('Owner account changed; no password update made', 409);
+      await logAuditEvent({
+        action: 'TEMP_MANAGER_OWNER_PASSWORD_RESET',
+        actor: auth.user,
+        targetType: 'employee',
+        targetId: owner._id,
+        targetName: owner.name || 'Store Owner',
+        details: { sessionVersionIncremented: true, temporaryFeature: true }
+      });
+      return successResponse({ success: true, message: 'Owner password reset. Disable TEMP_MANAGER_OWNER_RESET_ENABLED immediately.' });
+    }
+
     // All subsequent admin routes require authentication
     const auth = await requireAuth(request);
     if (!auth.authenticated) {
