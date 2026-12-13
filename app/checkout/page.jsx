@@ -503,7 +503,16 @@ export default function CheckoutPage() {
                   {formData.paymentMethod === 'easypaisa' && (
                     <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-3">
                       <div className="text-sm font-bold text-slate-900">Scan with Easypaisa App</div>
-                      <Image src="/easypaisa-merchant-qr.svg" alt="BURHAN STORE Easypaisa merchant QR code" width={280} height={280} className="mx-auto rounded-lg bg-white p-2" unoptimized />
+                      <div className="relative mx-auto w-full max-w-[280px] aspect-square rounded-xl bg-white p-3">
+                        <Image
+                          src="/easypaisa-merchant-qr.svg"
+                          alt="BURHAN STORE Easypaisa merchant QR code"
+                          fill
+                          sizes="(max-width: 640px) 100vw, 280px"
+                          className="object-contain"
+                          unoptimized
+                        />
+                      </div>
                       <div className="text-sm text-slate-800"><b>Merchant:</b> Burrhan Comunication<br/><b>Merchant Till:</b> 995122614<br/><b>Amount:</b> PKR {total.toLocaleString()}</div>
                       <p className="text-xs text-slate-700">Transfer the exact order total. Do not upload a screenshot of an uncompleted or failed transaction.</p>
                       <label className="block text-xs font-bold text-slate-800">Upload payment slip (JPG, PNG or WebP; max 700 KB) *
