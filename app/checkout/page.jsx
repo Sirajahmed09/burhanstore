@@ -615,7 +615,7 @@ export default function CheckoutPage() {
                     <span>Processing Order...</span>
                   ) : (
                     <>
-                      <span>Place Order — PKR {total.toLocaleString()}</span>
+                      <span>{formData.paymentMethod === 'easypaisa' ? 'Place Easypaisa Order' : 'Place COD Order'} — PKR {total.toLocaleString()}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
