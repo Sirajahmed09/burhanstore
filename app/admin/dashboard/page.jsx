@@ -20,7 +20,6 @@ import {
   Boxes,
   CheckSquare,
   Users,
-  ShieldCheck
 } from 'lucide-react';
 
 export default function AdminDashboard() {
