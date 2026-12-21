@@ -5,6 +5,7 @@ import { publicProduct } from '@/lib/commerce/publicProduct';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import AutoProductGallery from '@/components/product/AutoProductGallery';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -66,7 +67,6 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
   const product = useMemo(() => publicProduct(rawProduct), [rawProduct]);
   const router = useRouter();
   const [relatedProducts, setRelatedProducts] = useState(initialRelated);
-  const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const colourOptions = useMemo(() => getColourVariants(product), [product]);
@@ -93,35 +93,50 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
   const { cart, addToCart, updateQuantity } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
-  // Load related products & real reviews
+  // Load related products & real reviews. A slow reviews endpoint must not leave
+  // the product page stuck on an infinite loading state.
   useEffect(() => {
-    if (product) {
-      trackViewItem(product);
-      
-      // Load related products if needed
-      if (initialRelated.length === 0 && product.slug) {
-        fetch(`/api/products/${product.slug}/related?_t=${Date.now()}`, { cache: 'no-store' })
-          .then(res => (res.ok ? res.json() : { products: [] }))
-          .then(relData => {
-            setRelatedProducts(relData.products || []);
-          })
-          .catch(err => console.error('Failed to load related products:', err));
-      }
-
-      // Load real customer reviews
-      const targetId = product._id || product.slug;
-      fetch(`/api/reviews/${targetId}?_t=${Date.now()}`, { cache: 'no-store' })
-        .then(res => (res.ok ? res.json() : { reviews: [] }))
-        .then(data => {
-          setReviews(data?.reviews || []);
-          setReviewsLoading(false);
-        })
-        .catch(err => {
-          console.error('Failed to load reviews:', err);
-          setReviewsLoading(false);
-        });
+    if (!product) {
+      setReviews([]);
+      setReviewsLoading(false);
+      return;
     }
-  }, [product, initialRelated.length]);
+
+    let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    setReviewsLoading(true);
+    trackViewItem(product);
+
+    if (initialRelated.length === 0 && product.slug) {
+      fetch(`/api/products/${encodeURIComponent(product.slug)}/related?_t=${Date.now()}`, { cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : { products: [] }))
+        .then(relData => { if (active) setRelatedProducts(Array.isArray(relData?.products) ? relData.products : []); })
+        .catch(err => { if (active) console.error('Failed to load related products:', err); });
+    }
+
+    const targetId = product._id || product.slug;
+    fetch(`/api/reviews/${encodeURIComponent(targetId)}?_t=${Date.now()}`, {
+      cache: 'no-store',
+      signal: controller.signal
+    })
+      .then(res => (res.ok ? res.json() : { reviews: [] }))
+      .then(data => { if (active) setReviews(Array.isArray(data?.reviews) ? data.reviews : []); })
+      .catch(err => {
+        if (active && err?.name !== 'AbortError') console.error('Failed to load reviews:', err);
+        if (active) setReviews([]);
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        if (active) setReviewsLoading(false);
+      });
+
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [product?._id, product?.slug, initialRelated.length]);
 
   const handleAddToCart = () => {
     if (selectedProduct && product.stock > 0) {
@@ -185,10 +200,11 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
   }
 
   // Dynamic Product Images
-  const productImages = (Array.isArray(product.images) && product.images.length > 0)
-    ? product.images
-    : (product.thumbnail ? [product.thumbnail] : (product.image ? [product.image] : ['https://images.unsplash.com/photo-1606220838315-056192d5e927?w=800']));
-  const activeImage = productImages[selectedImage] || productImages[0];
+  const productImages = [
+    ...(Array.isArray(product.images) ? product.images : []),
+    product.thumbnail,
+    product.image,
+  ].filter((src, index, all) => typeof src === 'string' && (src.startsWith('/') || /^https:\/\//i.test(src)) && !src.startsWith('//') && all.indexOf(src) === index);
 
   // Dynamic Pricing & Discount Calculation
   const price = Number(selectedProduct?.price ?? product.price) || 0;
@@ -273,75 +289,20 @@ export default function ProductDetailClient({ product: rawProduct, initialRelate
         {/* ========================================================= */}
         {/* SECTION 1: PRODUCT HERO */}
         {/* ========================================================= */}
-        <section className="bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 p-4 sm:p-6 md:p-8 lg:p-10 shadow-xs mb-8">
+        <section className="burhan-glass-panel rounded-2xl md:rounded-3xl p-4 sm:p-6 md:p-8 lg:p-10 mb-8">
           <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Left: Product Images Gallery */}
             <div className="md:col-span-6 lg:col-span-6">
-              {/* Main Image Frame */}
-              <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 mb-3 shadow-inner">
-                <Image
-                  src={activeImage}
-                  alt={`${product.name} - BURHAN STORE`}
-                  fill
-                  priority
-                  referrerPolicy="no-referrer"
-                  className="object-cover transition-all duration-300"
-                />
-
-                {/* Badges */}
-                <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                  {discountPercent > 0 && (
-                    <span className="bg-red-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md uppercase tracking-wider shadow-xs">
-                      {discountPercent}% OFF
-                    </span>
-                  )}
-                  {badgeText && (
-                    <span className="bg-slate-900 text-cyan-300 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wider shadow-xs border border-slate-700">
-                      {badgeText}
-                    </span>
-                  )}
+              <div className="relative">
+                <AutoProductGallery images={productImages} alt={`${product.name} — BURHAN STORE`} className="!border-slate-200/80 !bg-white/90" />
+                <div className="pointer-events-none absolute left-5 top-5 z-30 flex flex-col items-start gap-1.5">
+                  {discountPercent > 0 && <span className="rounded-md bg-[#B91C1C] px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg">{discountPercent}% OFF</span>}
+                  {badgeText && <span className="rounded-md border border-white/20 bg-slate-950/75 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[#D6C29A] shadow-lg backdrop-blur-xl">{badgeText}</span>}
                 </div>
-
-                {/* Wishlist Button */}
-                <button
-                  onClick={() => toggleWishlist(product)}
-                  aria-label="Save to Wishlist"
-                  className="absolute top-3 right-3 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-slate-700 hover:text-red-500 hover:bg-white shadow-sm border border-slate-200/60 transition-transform active:scale-95"
-                >
-                  <Heart
-                    className={`w-5 h-5 ${
-                      isInWishlist(product._id)
-                        ? 'fill-red-500 text-red-500'
-                        : 'text-slate-600'
-                    }`}
-                  />
+                <button type="button" onClick={() => toggleWishlist(product)} aria-label="Save to Wishlist" aria-pressed={isInWishlist(product._id)} className="absolute right-5 top-5 z-30 grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-white/85 text-slate-700 shadow-lg backdrop-blur-xl transition hover:scale-105 hover:text-rose-600">
+                  <Heart className={`h-5 w-5 ${isInWishlist(product._id) ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`} />
                 </button>
               </div>
-
-              {/* Thumbnails Row */}
-              {productImages.length > 1 && (
-                <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
-                  {productImages.map((image, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedImage(index)}
-                      className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
-                        selectedImage === index
-                          ? 'border-cyan-500 shadow-sm ring-2 ring-cyan-500/20'
-                          : 'border-slate-200 hover:border-slate-400 bg-white'
-                      }`}
-                    >
-                      <Image
-                        src={image}
-                        alt={`${product.name} view ${index + 1}`}
-                        fill
-                        referrerPolicy="no-referrer"
-                        className="object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             {/* Right: Product Purchasing & Specs */}

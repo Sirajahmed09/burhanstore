@@ -10,6 +10,8 @@ import { publicProduct } from '../lib/commerce/publicProduct.js';
 
 const json = body => new Request('https://burhanstore.com/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 assert.deepEqual(await readJsonBody(json({ customer: { name: 'Test' } })), { customer: { name: 'Test' } });
+await assert.rejects(() => readJsonBody(new Request('https://burhanstore.com/api/orders', { method: 'POST', headers: { 'Content-Type': 'text/plain; application/json' }, body: '{}' })), error => error.status === 415);
+await readJsonBody(new Request('https://burhanstore.com/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: '{}' }));
 for (const body of [{ filter: { $ne: null } }, JSON.parse('{"__proto__":{"owner":true}}'), { 'a.b': true }]) await assert.rejects(() => readJsonBody(json(body)), error => error.status === 400);
 await assert.rejects(() => readJsonBody(json({ value: 'long body' }), 5), error => error.status === 413);
 await assert.rejects(() => readJsonBody(new Request('https://burhanstore.com/api/orders', { method: 'POST', headers: { Origin: 'https://attacker.example', 'Content-Type': 'application/json' }, body: '{}' })), error => error.status === 403);

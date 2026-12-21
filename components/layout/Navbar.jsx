@@ -72,7 +72,7 @@ export default function Navbar() {
 
       {/* Main Navigation Bar */}
       <div
-        className={`bg-[#F4F2ED]/95 backdrop-blur-md border-b transition-all duration-200 ${
+        className={`burhan-glass-panel !bg-[#F4F2ED]/80 backdrop-blur-2xl border-b transition-all duration-200 ${
           isScrolled
             ? 'border-[#E2DDD5] shadow-sm py-0'
             : 'border-[#EAE6DF] py-0.5'

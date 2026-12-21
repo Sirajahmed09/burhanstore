@@ -1048,7 +1048,7 @@ export default function ProductForm({ initialData = null, isEdit: requestedEdit 
           <div>
             <h2 className="text-base font-bold text-gray-900 mb-1">Product Gallery</h2>
             <p className="text-xs text-gray-500 mb-4">
-              Upload high-resolution images or paste direct URLs. Click a card to set it as Primary Cover.
+              Add 3–5 clear, different product angles for the storefront to rotate automatically. Upload multiple images or paste direct URLs, then click a card to set the Primary Cover.
             </p>
 
             {/* Input methods */}

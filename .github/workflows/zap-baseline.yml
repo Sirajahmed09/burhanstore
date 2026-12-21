@@ -1,0 +1,31 @@
+name: Public storefront DAST baseline
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  zap-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Passive OWASP ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: https://burhanstore.com
+          fail_action: false
+          allow_issue_writing: false
+          artifact_name: burhanstore-zap-baseline
+          cmd_options: '-m 5 -T 10'
+      - name: Retain scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: burhanstore-zap-baseline-report
+          path: report_html.html
+          if-no-files-found: ignore
+          retention-days: 14
