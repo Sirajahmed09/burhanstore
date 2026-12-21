@@ -19,8 +19,7 @@ import {
   RefreshCw,
   Boxes,
   CheckSquare,
-  Users,
-  ShieldCheck
+  Users
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -107,11 +106,6 @@ export default function AdminDashboard() {
             </Link>
           </div>
         </div>
-
-        <Link href="/admin/owner-recovery" className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 hover:bg-amber-100">
-          <ShieldCheck className="w-4 h-4" />
-          Temporary Owner Password Recovery
-        </Link>
 
         {/* Pending Approvals Alert Banner for Owner */}
         {stats?.pendingApprovalsCount > 0 && (
