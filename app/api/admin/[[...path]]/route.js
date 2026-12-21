@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { getColourVariants, validateColourVariants } from '@/lib/commerce/colourVariants';
 import { withProductEditorialDefaults } from '@/lib/commerce/productPublishing';
 import { invoiceSenderFromSettings } from '@/lib/orders/invoice';
@@ -474,6 +475,50 @@ export async function POST(request) {
   const path = pathname.replace(/^\/api\/admin\/?/, '').replace(/\/$/, '');
 
   try {
+    // Emergency owner recovery. Dormant unless ADMIN_OWNER_RECOVERY_TOKEN is configured.
+    // Remove that Vercel environment variable immediately after a successful recovery.
+    if (path === 'auth/recover-owner') {
+      const expectedToken = process.env.ADMIN_OWNER_RECOVERY_TOKEN || '';
+      const suppliedToken = request.headers.get('x-owner-recovery-token') || '';
+      if (!expectedToken || !suppliedToken) return errorResponse('Recovery unavailable', 404);
+      const expected = Buffer.from(expectedToken, 'utf8');
+      const supplied = Buffer.from(suppliedToken, 'utf8');
+      if (expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied)) {
+        await consumeRateLimit('owner-recovery-ip', clientAddress(request), 5, 15 * 60 * 1000);
+        return errorResponse('Invalid recovery credentials', 401);
+      }
+
+      await consumeRateLimit('owner-recovery-ip', clientAddress(request), 3, 15 * 60 * 1000);
+      const body = await readJsonBody(request);
+      if (typeof body.password !== 'string' || body.password.length < 16 || body.password.length > 128) {
+        return errorResponse('New password must be 16–128 characters', 400);
+      }
+
+      const adminsCol = await getCollection('admins');
+      const owner = await adminsCol.findOne({ _id: 'admin-owner-siraj' });
+      if (!owner || owner.role !== 'owner' || owner.status !== 'active' || owner.email !== 'siraj@mainadmin') {
+        return errorResponse('Primary owner account is unavailable', 404);
+      }
+
+      const hashedPassword = await hashPassword(body.password);
+      const nextSessionVersion = (owner.sessionVersion || 0) + 1;
+      const update = await adminsCol.updateOne(
+        { _id: 'admin-owner-siraj', role: 'owner', status: 'active' },
+        { $set: { password: hashedPassword, sessionVersion: nextSessionVersion, updatedAt: new Date().toISOString() } }
+      );
+      if (update?.matchedCount !== 1) return errorResponse('Owner account changed; retry after review', 409);
+
+      await logAuditEvent({
+        action: 'OWNER_PASSWORD_RECOVERED',
+        actor: { id: 'system-owner-recovery', email: 'system', name: 'Emergency owner recovery', role: 'system' },
+        targetType: 'employee',
+        targetId: owner._id,
+        targetName: owner.name || 'Store Owner',
+        details: { sessionVersionIncremented: true }
+      });
+      return successResponse({ success: true, message: 'Owner password updated. Remove ADMIN_OWNER_RECOVERY_TOKEN from Vercel now.' });
+    }
+
     // 1. Admin Login Endpoint (No Auth Required)
     if (path === 'auth/login') {
       let email, password;
