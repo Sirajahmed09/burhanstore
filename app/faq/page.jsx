@@ -14,7 +14,7 @@ export default function FAQPage() {
     },
     {
       question: 'What payment methods do you accept?',
-      answer: 'Cash on Delivery is currently available. Online payment will appear at checkout when available.'
+      answer: 'Cash on Delivery and Easypaisa QR are available at checkout. For Easypaisa, upload your payment slip with the order; the order remains pending until BURHAN STORE verifies the payment. Card payments are not currently available.'
     },
     {
       question: 'How long does delivery take?',
