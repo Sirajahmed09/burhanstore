@@ -641,7 +641,7 @@ export default function CheckoutPage() {
           </div>
         </form>
         <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-[#E2DDD5] p-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg">
-          <button type="submit" form="checkout-form" disabled={loading || settingsLoading || !!settingsError || cartChecking || !!cartError} className="w-full bg-[#171A20] text-white font-bold rounded-xl py-3 disabled:opacity-50">{loading ? 'Confirming...' : `Place COD Order — PKR ${total.toLocaleString()}`}</button>
+          <button type="submit" form="checkout-form" disabled={loading || settingsLoading || !!settingsError || cartChecking || !!cartError} className="w-full bg-[#171A20] text-white font-bold rounded-xl py-3 disabled:opacity-50">{loading ? 'Confirming...' : `${formData.paymentMethod === 'easypaisa' ? 'Place Easypaisa Order' : 'Place COD Order'} — PKR ${total.toLocaleString()}`}</button>
         </div>
       </div>
     </div>
